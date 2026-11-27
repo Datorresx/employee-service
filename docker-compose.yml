@@ -1,0 +1,29 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: employees
+      MYSQL_USER: ${DB_USERNAME:-employees}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-employees}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+
+  employee-service:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: jdbc:mysql://mysql:3306/employees
+      DB_USERNAME: ${DB_USERNAME:-employees}
+      DB_PASSWORD: ${DB_PASSWORD:-employees}
+      API_USERNAME: ${API_USERNAME:-admin}
+      API_PASSWORD: ${API_PASSWORD:-admin}
+    ports:
+      - "8080:8080"
