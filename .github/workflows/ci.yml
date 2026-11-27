@@ -28,9 +28,10 @@ jobs:
         run: docker build -t employee-service:${{ github.sha }} .
 
       - name: Scan Docker image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: employee-service:${{ github.sha }}
+          version: v0.76.2
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '0'
